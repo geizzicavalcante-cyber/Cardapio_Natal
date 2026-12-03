@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cardápio de Natal Doce Mania</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=DM+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <span class="marca">Doce Mania</span>
+    <button class="menu-btn" id="abrir-menu" type="button" aria-expanded="false" aria-controls="gaveta" aria-label="Abrir menu">
+      <span class="menu-ico" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>Menu</span>
+    </button>
+  </div>
+</header>
+
+<div id="vista-cardapio">
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Natal 2026</p>
+      <h1>Cardápio de Natal</h1>
+      <p class="lead">Escolha seus doces, confira o valor e envie o pedido pronto pelo WhatsApp.</p>
+    </div>
+    <div class="lights" aria-hidden="true"></div>
+  </div>
+
+  <main class="wrap menu">
+    <section class="vitrine" aria-label="Destaques do cardápio">
+      <div class="vitrine-pista" id="vitrine-pista"></div>
+      <div class="pontos" id="vitrine-pontos"></div>
+    </section>
+    <div class="menu-head">
+      <h2>Para a sua ceia</h2>
+      <p>Toque em + para adicionar ao pedido. Somente retirada.</p>
+    </div>
+    <div class="grid" id="grade"></div>
+  </main>
+
+  <div class="bar">
+    <div class="wrap">
+      <div class="bar-info">
+        <small id="barra-itens">Nenhum item ainda</small>
+        <strong id="barra-total">R$ 0,00</strong>
+      </div>
+      <button class="cta" id="ver-pedido" type="button" disabled>Ver pedido</button>
+    </div>
+  </div>
+</div>
+
+<div id="vista-resumo" hidden>
+  <div class="wrap summary">
+    <button class="back" id="voltar" type="button">← Voltar ao cardápio</button>
+    <h2>Seu pedido</h2>
+    <p class="note">Confira os itens, ajuste as quantidades e preencha os dados abaixo.</p>
+    <ul class="lines" id="linhas"></ul>
+    <div class="total"><span>Total a pagar</span><strong id="resumo-total">R$ 0,00</strong></div>
+
+    <form class="form" id="form" novalidate>
+      <div class="field">
+        <label for="nome">Seu nome</label>
+        <input type="text" id="nome" autocomplete="name" placeholder="Como devemos te chamar?">
+      </div>
+      <div class="field">
+        <label for="data">Data de retirada</label>
+        <input type="date" id="data">
+      </div>
+      <div class="field">
+        <label for="obs">Observações</label>
+        <textarea id="obs" placeholder="Alguma observação sobre o pedido?"></textarea>
+      </div>
+      <p class="error" id="erro" role="alert"></p>
+    </form>
+
+    <div class="actions">
+      <a class="cta block" id="enviar" href="https://wa.me/" target="_blank" rel="noopener">Confirmar pedido e enviar pelo WhatsApp</a>
+      <button class="ghost" id="copiar" type="button">Copiar pedido</button>
+    </div>
+    <p class="status" id="status" role="status" hidden></p>
+
+    <details class="preview" id="detalhes">
+      <summary>Ver a mensagem que será enviada</summary>
+      <textarea id="previa" readonly></textarea>
+    </details>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <button type="button" id="fechar-foto">Fechar</button>
+  <img id="foto-grande" alt="">
+</div>
+
+<div class="gaveta" id="gaveta" hidden>
+  <div class="gaveta-fundo" id="gaveta-fundo"></div>
+  <nav class="gaveta-painel" aria-label="Menu do cardápio">
+    <div class="gaveta-topo">
+      <strong>Cardápio de Natal</strong>
+      <button class="fechar" id="fechar-menu" type="button" aria-label="Fechar menu">×</button>
+    </div>
+    <ul class="gaveta-lista" id="gaveta-lista"></ul>
+    <div class="gaveta-acoes">
+      <button class="cta block" id="menu-pedido" type="button" disabled>Ver meu pedido</button>
+      <a class="ghost block" id="menu-whats" href="https://wa.me/" target="_blank" rel="noopener">Falar no WhatsApp</a>
+      <p class="note">Somente retirada.</p>
+    </div>
+  </nav>
+</div>
+
+<div class="rolagem" id="rolagem" aria-hidden="true"><div class="polegar" id="polegar"></div></div>
+
+<script src="app.js"></script>
+</body>
+</html>
