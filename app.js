@@ -11,6 +11,13 @@ const PRODUTOS = [
       { id: "16", rotulo: "16 cm", preco: 50 },
       { id: "26", rotulo: "26 cm", preco: 80 }
     ] },
+  { id: "naked-cake", nome: "Naked cake", destaque: true, inverso: true,
+    desc: "Bolo naked decorado com frutas vermelhas e laço de fita.",
+    img: "fotos/nakedcake.jpg", pos: "50% 55%",
+    variantes: [
+      { id: "10", rotulo: "10 pedaços", preco: 85 },
+      { id: "20", rotulo: "20 pedaços", preco: 130 }
+    ] },
   { id: "chocotone", nome: "Chocotone", desc: "Chocotone com gotas de chocolate, em três tamanhos.",
     img: "fotos/chocotone.jpg", pos: "50% 50%", posVitrine: "68% 50%",
     variantes: [
@@ -38,7 +45,7 @@ const PRODUTOS = [
     ] }
 ];
 /* Ordem das fotos do carrossel do topo (ids dos produtos acima) */
-const VITRINE = ["trufar", "papai-noel", "limao", "verrines", "chocotone"];
+const VITRINE = ["trufar", "naked-cake", "papai-noel", "limao", "verrines", "chocotone"];
 /* ======================== */
 
 const $ = (s) => document.querySelector(s);
@@ -81,7 +88,7 @@ function stepper(key, label) {
 function montarCardapio() {
   const grade = $("#grade");
   for (const p of PRODUTOS) {
-    const card = el("article", "card" + (p.destaque ? " featured" : ""));
+    const card = el("article", "card" + (p.destaque ? " featured" : "") + (p.inverso ? " inverso" : ""));
     card.id = "produto-" + p.id;
     const foto = el("button", "photo");
     foto.type = "button"; foto.setAttribute("aria-label", "Ampliar foto: " + p.nome);
@@ -259,7 +266,20 @@ function montarMenu() {
     li.append(b);
     lista.append(li);
   }
-  $("#menu-whats").href = "https://wa.me/" + (CONFIG.whatsapp || "").replace(/\D/g, "");
+  const fi = el("li");
+  const fb = el("button", "item-menu", "Comemorações especiais");
+  fb.type = "button";
+  fb.addEventListener("click", () => {
+    fecharMenu();
+    if (!$("#vista-resumo").hidden) mostrarCardapio();
+    const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    $("#festa").scrollIntoView({ behavior: reduzido ? "auto" : "smooth", block: "start" });
+  });
+  fi.append(fb);
+  lista.append(fi);
+  const num = (CONFIG.whatsapp || "").replace(/\D/g, "");
+  $("#menu-whats").href = "https://wa.me/" + num;
+  $("#festa-whats").href = "https://wa.me/" + num + "?text=" + encodeURIComponent("Olá, " + CONFIG.loja + "! Quero consultar opções de bolos e doces para uma comemoração.");
 }
 $("#abrir-menu").addEventListener("click", abrirMenu);
 $("#fechar-menu").addEventListener("click", fecharMenu);

@@ -193,3 +193,15 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .ponto::before { content: ""; width: 8px; height: 8px; border-radius: 4px; background: var(--line); transition: width 0.2s ease; }
 .ponto[aria-current="true"]::before { width: 22px; background: var(--red); }
 @media (min-width: 760px) { .slide { flex-basis: calc((100% - 24px) / 3); aspect-ratio: 1 / 1; } }
+
+@media (min-width: 760px) { .card.featured.inverso { flex-direction: row-reverse; } }
+
+/* Comemorações especiais */
+.festa { margin-top: 36px; padding: 24px 20px; border-radius: 14px; background: var(--hero); color: var(--hero-ink); border: 1px solid rgba(248, 241, 229, 0.14); display: flex; flex-direction: column; align-items: flex-start; gap: 14px; scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 72px); }
+.festa h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 1.6rem; line-height: 1.1; text-wrap: balance; }
+.festa p { margin: 0; max-width: 56ch; opacity: 0.94; }
+.festa-lista { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.festa-lista li { padding: 6px 14px; border: 1px solid var(--gold); border-radius: 999px; font-size: 0.92rem; }
+.festa .cta { text-align: center; }
+@media (max-width: 479px) { .festa .cta { width: 100%; } }
+@media (min-width: 760px) { .festa { padding: 32px; } }
