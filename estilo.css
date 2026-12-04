@@ -205,3 +205,15 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .festa .cta { text-align: center; }
 @media (max-width: 479px) { .festa .cta { width: 100%; } }
 @media (min-width: 760px) { .festa { padding: 32px; } }
+
+/* Escolha de recheio */
+.recheio-campo { display: flex; flex-direction: column; gap: 6px; }
+.recheio-campo label { font-weight: 700; font-size: 0.92rem; }
+.recheio-campo select { width: 100%; min-height: 46px; padding: 10px 12px; border: 2px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); font: inherit; }
+.dica { margin: 0; font-size: 0.85rem; color: var(--red); font-weight: 500; }
+:root[data-theme="dark"] .dica { color: var(--error); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dica { color: var(--error); } }
+
+/* Descrição com "Ler mais" */
+.desc.recolhida { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.mais { align-self: flex-start; min-height: 36px; padding: 6px 0; border: 0; background: none; color: var(--price); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

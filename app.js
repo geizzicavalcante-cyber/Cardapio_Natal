@@ -5,27 +5,27 @@ const CONFIG = {
 };
 const PRODUTOS = [
   { id: "papai-noel", nome: "Torta Papai Noel", destaque: true,
-    desc: "Uma camada de recheio e decoração de Papai Noel.",
-    img: "fotos/papainoel.jpg", pos: "50% 52%",
+    desc: "Uma delícia natalina, com massa fofinha, recheio irresistível e uma decoração encantadora para adoçar sua celebração!",
+    img: "fotos/papainoel.jpg", pos: "50% 52%", recheio: true,
     variantes: [
-      { id: "16", rotulo: "16 cm", preco: 50 },
-      { id: "26", rotulo: "26 cm", preco: 80 }
+      { id: "16", rotulo: "16 cm", preco: 50, esp: 15 },
+      { id: "26", rotulo: "26 cm", preco: 80, esp: 20 }
     ] },
-  { id: "naked-cake", nome: "Naked cake", destaque: true, inverso: true,
-    desc: "Bolo naked decorado com frutas vermelhas e laço de fita.",
-    img: "fotos/nakedcake.jpg", pos: "50% 55%",
+  { id: "naked-cake", nome: "Naked Cake de Natal", destaque: true, inverso: true,
+    desc: "Massa fofinha, camadas generosas de recheio e uma decoração delicada que valoriza a beleza natural do bolo. Uma combinação irresistível para deixar seu Natal ainda mais especial!",
+    img: "fotos/nakedcake.jpg", pos: "50% 55%", recheio: true,
     variantes: [
-      { id: "10", rotulo: "10 pedaços", preco: 85 },
-      { id: "20", rotulo: "20 pedaços", preco: 130 }
+      { id: "10", rotulo: "10 pedaços", preco: 85, esp: 15 },
+      { id: "20", rotulo: "20 pedaços", preco: 130, esp: 20 }
     ] },
-  { id: "chocotone", nome: "Chocotone", desc: "Chocotone com gotas de chocolate, em três tamanhos.",
+  { id: "chocotone", nome: "Chocotone tradicional", desc: "O sabor que abraça, o cheirinho que traz lembranças e aquele gostinho de Natal que aquece o coração. Macio, delicioso e perfeito para compartilhar momentos especiais com quem você ama. ❤️ Porque o Natal também mora nos pequenos sabores!",
     img: "fotos/chocotone.jpg", pos: "50% 50%", posVitrine: "68% 50%",
     variantes: [
       { id: "p", rotulo: "P · 100 g", preco: 10 },
       { id: "m", rotulo: "M · 300 g", preco: 18 },
       { id: "g", rotulo: "G · 500 g", preco: 30 }
     ] },
-  { id: "trufar", nome: "Chocotone para trufar", desc: "Vai inteiro, com um saco de confeiteiro de recheio à parte para você trufar na hora.",
+  { id: "trufar", nome: "Chocotone com chocolate para trufar", desc: "Um delicioso chocotone para compartilhar, acompanhado de uma bisnaga de chocolate na medida certa para você trufar cada fatia na hora de saborear. Mais chocolate, mais cremosidade e uma experiência ainda mais especial neste Natal!",
     img: "fotos/trufado.jpg", pos: "50% 55%",
     nota: "Pesos de referência iguais aos do chocotone. A versão para trufar fica um pouco mais pesada.",
     variantes: [
@@ -33,11 +33,11 @@ const PRODUTOS = [
       { id: "m", rotulo: "M · 300 g", preco: 30 },
       { id: "g", rotulo: "G · 500 g", preco: 50 }
     ] },
-  { id: "limao", nome: "Torta de limão", desc: "Cobertura de chantilly com raspas de limão.",
+  { id: "limao", nome: "Torta de limão", desc: "Uma combinação irresistível de delicadeza e frescor! Base crocante de massa sablé, mousse de limão cremosa e cobertura suave de chantilly. O equilíbrio perfeito entre o azedinho e o doce para encantar seu paladar!",
     img: "fotos/limao.jpg", pos: "50% 68%",
     variantes: [ { id: "unico", rotulo: "Tamanho único", preco: 80 } ] },
-  { id: "verrines", nome: "Mini verrines", desc: "Sobremesas individuais em copinho. Preço por unidade.",
-    img: "fotos/copinhos.jpg", pos: "50% 64%",
+  { id: "verrines", nome: "Verrines", desc: "Pequenas porções de felicidade! Camadas deliciosas, cremosidade e combinações irresistíveis em cada colherada. Escolha seu sabor favorito e deixe seu Natal ainda mais doce!",
+    img: "fotos/copinhos.jpg", pos: "50% 64%", nota: "Preço por unidade.",
     variantes: [
       { id: "limao", rotulo: "Limão", preco: 3 },
       { id: "doce-de-leite", rotulo: "Doce de leite", preco: 3 },
@@ -46,18 +46,38 @@ const PRODUTOS = [
 ];
 /* Ordem das fotos do carrossel do topo (ids dos produtos acima) */
 const VITRINE = ["trufar", "naked-cake", "papai-noel", "limao", "verrines", "chocotone"];
+/* Recheios dos bolos. "especial: true" soma o valor "esp" de cada tamanho (veja nos bolos acima). */
+const RECHEIOS = [
+  { id: "beijinho-de-coco", nome: "Beijinho de coco" },
+  { id: "chocolate", nome: "Chocolate" },
+  { id: "brigadeiro-de-morango", nome: "Brigadeiro de morango" },
+  { id: "ninho", nome: "Ninho" },
+  { id: "brigadeiro-de-amendoim", nome: "Brigadeiro de amendoim" },
+  { id: "chocolate-com-amendoim", nome: "Chocolate com amendoim" },
+  { id: "coco-com-creme-de-ameixa", nome: "Coco com creme de ameixa" },
+  { id: "abacaxi-com-coco", nome: "Abacaxi com coco" },
+  { id: "ninho-com-nutella", nome: "Ninho com Nutella", especial: true },
+  { id: "ninho-com-geleia-de-morango", nome: "Ninho com geleia de morango", especial: true },
+  { id: "mousse-de-chocolate", nome: "Mousse de chocolate", especial: true },
+  { id: "brigadeiro-de-nozes", nome: "Brigadeiro de nozes", especial: true }
+];
 /* ======================== */
 
 const $ = (s) => document.querySelector(s);
 const brl = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const qtd = {};
-const chave = (p, v) => p.id + ":" + v.id;
+const descs = [];
+const chave = (p, v, r) => p.id + ":" + v.id + (p.recheio ? ":" + (r ? r.id : "-") : "");
+const precoDe = (v, r) => v.preco + (r && r.especial ? v.esp : 0);
 
 function linhas() {
   const out = [];
   for (const p of PRODUTOS) for (const v of p.variantes) {
-    const q = qtd[chave(p, v)] || 0;
-    if (q > 0) out.push({ p, v, q, sub: q * v.preco });
+    for (const r of (p.recheio ? RECHEIOS : [null])) {
+      const key = chave(p, v, r);
+      const q = qtd[key] || 0;
+      if (q > 0) { const preco = precoDe(v, r); out.push({ key, p, v, r, q, preco, sub: q * preco }); }
+    }
   }
   return out;
 }
@@ -75,13 +95,17 @@ function stepper(key, label) {
   const w = el("div", "stepper");
   const minus = el("button", "step", "−");
   minus.type = "button"; minus.dataset.minus = key; minus.setAttribute("aria-label", "Diminuir " + label);
-  minus.addEventListener("click", () => mudar(key, -1));
   const q = el("span", "qty", String(qtd[key] || 0)); q.dataset.qty = key;
   const plus = el("button", "step plus", "+");
   plus.type = "button"; plus.setAttribute("aria-label", "Adicionar " + label);
-  plus.addEventListener("click", () => mudar(key, 1));
+  minus.addEventListener("click", () => mudar(q.dataset.qty, -1));
+  plus.addEventListener("click", () => mudar(q.dataset.qty, 1));
   w.append(minus, q, plus);
   return w;
+}
+function rechave(w, key) {
+  w.querySelector(".qty").dataset.qty = key;
+  w.querySelector(".step:not(.plus)").dataset.minus = key;
 }
 
 /* Cartões */
@@ -97,17 +121,68 @@ function montarCardapio() {
     foto.addEventListener("click", () => abrirFoto(p));
     const body = el("div", "card-body");
     const head = el("div");
-    head.append(el("h3", null, p.nome), el("p", "desc", p.desc));
+    const txt = el("p", "desc recolhida", p.desc);
+    const mais = el("button", "mais", "Ler mais");
+    mais.type = "button"; mais.hidden = true; mais.setAttribute("aria-expanded", "false");
+    mais.addEventListener("click", () => {
+      const aberto = !txt.classList.toggle("recolhida");
+      mais.textContent = aberto ? "Ler menos" : "Ler mais";
+      mais.setAttribute("aria-expanded", String(aberto));
+    });
+    descs.push({ txt, mais });
+    head.append(el("h3", null, p.nome), txt, mais);
+    body.append(head);
+    const linhasVar = [];
+    let dica = null;
+    if (p.recheio) {
+      const campo = el("div", "recheio-campo");
+      const rot = el("label", null, "Recheio");
+      rot.htmlFor = "recheio-" + p.id;
+      const sel = el("select");
+      sel.id = "recheio-" + p.id;
+      const ph = el("option", null, "Escolha o recheio");
+      ph.value = ""; ph.disabled = true; ph.selected = true;
+      const g1 = el("optgroup"); g1.label = "Tradicionais";
+      const g2 = el("optgroup"); g2.label = "Especiais (valor adicional)";
+      for (const r of RECHEIOS) { const o = el("option", null, r.nome); o.value = r.id; (r.especial ? g2 : g1).append(o); }
+      sel.append(ph, g1, g2);
+      const menor = p.variantes[0].esp, maior = p.variantes[p.variantes.length - 1].esp;
+      dica = el("p", "dica", "Escolha o recheio para adicionar ao pedido.");
+      campo.append(rot, sel, el("p", "note", "Recheios especiais: +" + brl(menor) + " no tamanho menor e +" + brl(maior) + " no maior."), dica);
+      body.append(campo);
+      sel.addEventListener("change", () => {
+        const r = RECHEIOS.find((x) => x.id === sel.value) || null;
+        for (const lv of linhasVar) {
+          lv.preco.textContent = brl(precoDe(lv.v, r));
+          rechave(lv.w, chave(p, lv.v, r));
+          lv.w.querySelector(".plus").disabled = !r;
+        }
+        dica.hidden = !!r;
+        atualizar();
+      });
+    }
     const vars = el("div", "variants");
     for (const v of p.variantes) {
       const row = el("div", "variant");
-      row.append(el("span", "name", v.rotulo), el("span", "price", brl(v.preco)), stepper(chave(p, v), p.nome + " " + v.rotulo));
+      const preco = el("span", "price", brl(v.preco));
+      const w = stepper(chave(p, v, null), p.nome + " " + v.rotulo);
+      if (p.recheio) w.querySelector(".plus").disabled = true;
+      linhasVar.push({ v, preco, w });
+      row.append(el("span", "name", v.rotulo), preco, w);
       vars.append(row);
     }
-    body.append(head, vars);
+    body.append(vars);
     if (p.nota) body.append(el("p", "note", p.nota));
     card.append(foto, body);
     grade.append(card);
+  }
+}
+
+/* Descrições longas: mostra 3 linhas e o botão só quando o texto passa disso */
+function medirDescricoes() {
+  for (const { txt, mais } of descs) {
+    if (!txt.classList.contains("recolhida")) continue;
+    mais.hidden = !(txt.scrollHeight > txt.clientHeight + 1);
   }
 }
 
@@ -146,8 +221,9 @@ function montarResumo(ls, total) {
   for (const l of ls) {
     const li = el("li", "line");
     const what = el("div", "what");
-    what.append(el("b", null, l.p.nome), el("span", null, l.v.rotulo + " · " + brl(l.v.preco) + " cada"));
-    li.append(what, el("span", "sub", brl(l.sub)), stepper(chave(l.p, l.v), l.p.nome + " " + l.v.rotulo));
+    const detalhe = l.v.rotulo + (l.r ? " · recheio " + l.r.nome + (l.r.especial ? " (especial)" : "") : "") + " · " + brl(l.preco) + " cada" + (l.r && l.r.especial ? " (inclui " + brl(l.v.esp) + " do recheio especial)" : "");
+    what.append(el("b", null, l.p.nome), el("span", null, detalhe));
+    li.append(what, el("span", "sub", brl(l.sub)), stepper(l.key, l.p.nome + " " + l.v.rotulo));
     ul.append(li);
   }
   $("#resumo-total").textContent = brl(total);
@@ -164,7 +240,22 @@ function montarMensagem() {
   const sp = (t) => t.replace(/\u00a0/g, " ");
   const out = [];
   out.push("Olá, " + CONFIG.loja + "! Quero fazer um pedido de Natal.", "", "*Pedido*");
-  for (const l of ls) out.push(l.q + "x " + l.p.nome + " (" + l.v.rotulo + ") - " + sp(brl(l.sub)));
+  let adicionais = 0;
+  for (const l of ls) {
+    const base = l.v.preco;
+    const add = l.r && l.r.especial ? l.v.esp : 0;
+    adicionais += add * l.q;
+    let linha = l.q + "x " + l.p.nome + " (" + l.v.rotulo + ")";
+    if (l.r) linha += ", recheio " + l.r.nome + (add ? " (especial)" : "");
+    if (add) {
+      const conta = sp(brl(base)) + " + " + sp(brl(add)) + " de adicional do recheio especial";
+      linha += "\n   " + (l.q > 1 ? "(" + conta + ") x " + l.q : conta) + " = " + sp(brl(l.sub));
+    } else {
+      linha += " - " + sp(brl(l.sub));
+    }
+    out.push(linha);
+  }
+  if (adicionais > 0) out.push("", "Adicionais de recheio especial: " + sp(brl(adicionais)));
   out.push("", "*Total: " + sp(brl(total)) + "*", "");
   const nome = $("#nome").value.trim();
   if (nome) out.push("*Nome:* " + nome);
@@ -226,6 +317,7 @@ function mostrarCardapio() {
   $("#vista-resumo").hidden = true; $("#vista-cardapio").hidden = false;
   window.scrollTo(0, 0);
   atualizarRolagem();
+  requestAnimationFrame(medirDescricoes);
 }
 $("#ver-pedido").addEventListener("click", mostrarResumo);
 $("#voltar").addEventListener("click", mostrarCardapio);
@@ -397,3 +489,6 @@ montarCardapio();
 montarMenu();
 montarVitrine();
 atualizar();
+requestAnimationFrame(medirDescricoes);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(medirDescricoes);
+window.addEventListener("resize", medirDescricoes);
