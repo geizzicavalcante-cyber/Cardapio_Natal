@@ -146,20 +146,30 @@ function montarCardapio() {
       const g2 = el("optgroup"); g2.label = "Especiais (valor adicional)";
       for (const r of RECHEIOS) { const o = el("option", null, r.nome); o.value = r.id; (r.especial ? g2 : g1).append(o); }
       sel.append(ph, g1, g2);
-      const menor = p.variantes[0].esp, maior = p.variantes[p.variantes.length - 1].esp;
-      dica = el("p", "dica", "Escolha o recheio para adicionar ao pedido.");
-      campo.append(rot, sel, el("p", "note", "Recheios especiais: +" + brl(menor) + " no tamanho menor e +" + brl(maior) + " no maior."), dica);
-      body.append(campo);
-      sel.addEventListener("change", () => {
-        const r = RECHEIOS.find((x) => x.id === sel.value) || null;
-        for (const lv of linhasVar) {
-          lv.preco.textContent = brl(precoDe(lv.v, r));
-          rechave(lv.w, chave(p, lv.v, r));
-          lv.w.querySelector(".plus").disabled = !r;
-        }
-        dica.hidden = !!r;
-        atualizar();
-      });
+    const menor = p.variantes[0].esp, maior = p.variantes[p.variantes.length - 1].esp;
+dica = el("p", "dica", "Escolha o recheio para adicionar ao pedido.");
+
+campo.append(
+  rot,
+  sel,
+  el("p", "note", "Recheios especiais: +" + brl(menor) + " para bolos de " + p.variantes[0].rotulo + " e +" + brl(maior) + " para bolos de " + p.variantes[p.variantes.length - 1].rotulo + "."),
+  dica
+);
+
+body.append(campo);
+
+sel.addEventListener("change", () => {
+  const r = RECHEIOS.find((x) => x.id === sel.value) || null;
+
+  for (const lv of linhasVar) {
+    lv.preco.textContent = brl(precoDe(lv.v, r));
+    rechave(lv.w, chave(p, lv.v, r));
+    lv.w.querySelector(".plus").disabled = !r;
+  }
+
+  dica.hidden = !!r;
+  atualizar();
+});
     }
     const vars = el("div", "variants");
     for (const v of p.variantes) {
