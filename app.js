@@ -6,17 +6,21 @@ const CONFIG = {
 const PRODUTOS = [
   { id: "papai-noel", nome: "Torta Papai Noel", destaque: true,
     desc: "Uma delícia natalina, com massa fofinha, recheio irresistível e uma decoração encantadora para adoçar sua celebração!",
-    img: "fotos/papainoel.jpg", pos: "50% 52%", recheio: true,
+    img: "fotos/papainoel.jpg", pos: "50% 52%", recheio: true, camadas: "1 camada de recheio",
     variantes: [
       { id: "16", rotulo: "16 cm", preco: 50, esp: 15 },
       { id: "26", rotulo: "26 cm", preco: 80, esp: 20 }
     ] },
-  { id: "naked-cake", nome: "Naked Cake de Natal", destaque: true, inverso: true,
+  { id: "naked-cake", nome: "Naked Cake de Natal", destaque: true, paisagem: true,
     desc: "Massa fofinha, camadas generosas de recheio e uma decoração delicada que valoriza a beleza natural do bolo. Uma combinação irresistível para deixar seu Natal ainda mais especial!",
-    img: "fotos/nakedcake.jpg", pos: "50% 55%", recheio: true,
+    img: "fotos/nakedcake.jpg", pos: "50% 50%", posVitrine: "8% 50%", recheio: true, camadas: "2 camadas de recheio",
+    decoracoes: [
+      { id: "frutas-vermelhas", nome: "Frutas vermelhas" },
+      { id: "brigadeiros", nome: "Cobertura de brigadeiros", texto: "Brigadeiros (valor adicional)", adicional: true }
+    ],
     variantes: [
-      { id: "10", rotulo: "10 pedaços", preco: 85, esp: 15 },
-      { id: "20", rotulo: "20 pedaços", preco: 130, esp: 20 }
+      { id: "10", rotulo: "10 pedaços", preco: 85, esp: 15, dec: 12 },
+      { id: "20", rotulo: "20 pedaços", preco: 130, esp: 20, dec: 24 }
     ] },
   { id: "chocotone", nome: "Chocotone tradicional", desc: "O sabor que abraça, o cheirinho que traz lembranças e aquele gostinho de Natal que aquece o coração. Macio, delicioso e perfeito para compartilhar momentos especiais com quem você ama. ❤️ Porque o Natal também mora nos pequenos sabores!",
     img: "fotos/chocotone.jpg", pos: "50% 50%", posVitrine: "68% 50%",
@@ -67,16 +71,18 @@ const $ = (s) => document.querySelector(s);
 const brl = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const qtd = {};
 const descs = [];
-const chave = (p, v, r) => p.id + ":" + v.id + (p.recheio ? ":" + (r ? r.id : "-") : "");
-const precoDe = (v, r) => v.preco + (r && r.especial ? v.esp : 0);
+const chave = (p, v, r, dc) => p.id + ":" + v.id + (p.recheio ? ":" + (r ? r.id : "-") : "") + (p.decoracoes ? ":" + (dc ? dc.id : "-") : "");
+const adicionalRecheio = (v, r) => (r && r.especial ? v.esp : 0);
+const adicionalDecoracao = (v, dc) => (dc && dc.adicional ? v.dec : 0);
+const precoDe = (v, r, dc) => v.preco + adicionalRecheio(v, r) + adicionalDecoracao(v, dc);
 
 function linhas() {
   const out = [];
   for (const p of PRODUTOS) for (const v of p.variantes) {
-    for (const r of (p.recheio ? RECHEIOS : [null])) {
-      const key = chave(p, v, r);
+    for (const r of (p.recheio ? RECHEIOS : [null])) for (const dc of (p.decoracoes || [null])) {
+      const key = chave(p, v, r, dc);
       const q = qtd[key] || 0;
-      if (q > 0) { const preco = precoDe(v, r); out.push({ key, p, v, r, q, preco, sub: q * preco }); }
+      if (q > 0) { const preco = precoDe(v, r, dc); out.push({ key, p, v, r, dc, q, preco, sub: q * preco }); }
     }
   }
   return out;
@@ -108,11 +114,30 @@ function rechave(w, key) {
   w.querySelector(".step:not(.plus)").dataset.minus = key;
 }
 
+/* Campo de escolha (recheio, decoração) */
+function criarSelect(id, rotulo, placeholder, grupos) {
+  const campo = el("div", "recheio-campo");
+  const lab = el("label", null, rotulo);
+  lab.htmlFor = id;
+  const sel = el("select");
+  sel.id = id;
+  const ph = el("option", null, placeholder);
+  ph.value = ""; ph.disabled = true; ph.selected = true;
+  sel.append(ph);
+  for (const g of grupos) {
+    let pai = sel;
+    if (g.rotulo) { pai = el("optgroup"); pai.label = g.rotulo; sel.append(pai); }
+    for (const it of g.itens) { const o = el("option", null, it.texto || it.nome); o.value = it.id; pai.append(o); }
+  }
+  campo.append(lab, sel);
+  return { campo, sel };
+}
+
 /* Cartões */
 function montarCardapio() {
   const grade = $("#grade");
   for (const p of PRODUTOS) {
-    const card = el("article", "card" + (p.destaque ? " featured" : "") + (p.inverso ? " inverso" : ""));
+    const card = el("article", "card" + (p.destaque ? " featured" : "") + (p.paisagem ? " paisagem" : ""));
     card.id = "produto-" + p.id;
     const foto = el("button", "photo");
     foto.type = "button"; foto.setAttribute("aria-label", "Ampliar foto: " + p.nome);
@@ -130,53 +155,50 @@ function montarCardapio() {
       mais.setAttribute("aria-expanded", String(aberto));
     });
     descs.push({ txt, mais });
-    head.append(el("h3", null, p.nome), txt, mais);
+    head.append(el("h3", null, p.nome));
+    if (p.camadas) head.append(el("p", "camadas", p.camadas));
+    head.append(txt, mais);
     body.append(head);
     const linhasVar = [];
-    let dica = null;
-    if (p.recheio) {
-      const campo = el("div", "recheio-campo");
-      const rot = el("label", null, "Recheio");
-      rot.htmlFor = "recheio-" + p.id;
-      const sel = el("select");
-      sel.id = "recheio-" + p.id;
-      const ph = el("option", null, "Escolha o recheio");
-      ph.value = ""; ph.disabled = true; ph.selected = true;
-      const g1 = el("optgroup"); g1.label = "Tradicionais";
-      const g2 = el("optgroup"); g2.label = "Especiais (valor adicional)";
-      for (const r of RECHEIOS) { const o = el("option", null, r.nome); o.value = r.id; (r.especial ? g2 : g1).append(o); }
-      sel.append(ph, g1, g2);
-    const menor = p.variantes[0].esp, maior = p.variantes[p.variantes.length - 1].esp;
-dica = el("p", "dica", "Escolha o recheio para adicionar ao pedido.");
-
-campo.append(
-  rot,
-  sel,
-  el("p", "note", "Recheios especiais: +" + brl(menor) + " para bolos de " + p.variantes[0].rotulo + " e +" + brl(maior) + " para bolos de " + p.variantes[p.variantes.length - 1].rotulo + "."),
-  dica
-);
-
-body.append(campo);
-
-sel.addEventListener("change", () => {
-  const r = RECHEIOS.find((x) => x.id === sel.value) || null;
-
-  for (const lv of linhasVar) {
-    lv.preco.textContent = brl(precoDe(lv.v, r));
-    rechave(lv.w, chave(p, lv.v, r));
-    lv.w.querySelector(".plus").disabled = !r;
-  }
-
-  dica.hidden = !!r;
-  atualizar();
-});
+    let r = null, dc = null;
+    const dica = el("p", "dica", "");
+    const exige = p.recheio || p.decoracoes;
+    const faltando = () => [p.decoracoes && !dc ? "a decoração" : null, p.recheio && !r ? "o recheio" : null].filter(Boolean);
+    function aplicar() {
+      const falta = faltando();
+      for (const lv of linhasVar) {
+        lv.preco.textContent = brl(precoDe(lv.v, r, dc));
+        rechave(lv.w, chave(p, lv.v, r, dc));
+        lv.w.querySelector(".plus").disabled = falta.length > 0;
+      }
+      dica.textContent = "Escolha " + falta.join(" e ") + " para adicionar ao pedido.";
+      dica.hidden = falta.length === 0;
+      atualizar();
     }
+    if (p.decoracoes) {
+      const { campo, sel } = criarSelect("decoracao-" + p.id, "Decoração", "Escolha a decoração", [{ itens: p.decoracoes }]);
+      const v0 = p.variantes[0].dec, v1 = p.variantes[p.variantes.length - 1].dec;
+      campo.append(el("p", "note", "Cobertura de brigadeiros: +" + brl(v0) + " no tamanho menor e +" + brl(v1) + " no maior."));
+      sel.addEventListener("change", () => { dc = p.decoracoes.find((x) => x.id === sel.value) || null; aplicar(); });
+      body.append(campo);
+    }
+    if (p.recheio) {
+      const { campo, sel } = criarSelect("recheio-" + p.id, "Recheio", "Escolha o recheio", [
+        { rotulo: "Tradicionais", itens: RECHEIOS.filter((x) => !x.especial) },
+        { rotulo: "Especiais (valor adicional)", itens: RECHEIOS.filter((x) => x.especial) }
+      ]);
+      const menor = p.variantes[0].esp, maior = p.variantes[p.variantes.length - 1].esp;
+      campo.append(el("p", "note", "Recheios especiais: +" + brl(menor) + " no tamanho menor e +" + brl(maior) + " no maior."));
+      sel.addEventListener("change", () => { r = RECHEIOS.find((x) => x.id === sel.value) || null; aplicar(); });
+      body.append(campo);
+    }
+    if (exige) { dica.textContent = "Escolha " + faltando().join(" e ") + " para adicionar ao pedido."; body.append(dica); }
     const vars = el("div", "variants");
     for (const v of p.variantes) {
       const row = el("div", "variant");
       const preco = el("span", "price", brl(v.preco));
-      const w = stepper(chave(p, v, null), p.nome + " " + v.rotulo);
-      if (p.recheio) w.querySelector(".plus").disabled = true;
+      const w = stepper(chave(p, v, null, null), p.nome + " " + v.rotulo);
+      if (exige) w.querySelector(".plus").disabled = true;
       linhasVar.push({ v, preco, w });
       row.append(el("span", "name", v.rotulo), preco, w);
       vars.append(row);
@@ -231,7 +253,10 @@ function montarResumo(ls, total) {
   for (const l of ls) {
     const li = el("li", "line");
     const what = el("div", "what");
-    const detalhe = l.v.rotulo + (l.r ? " · recheio " + l.r.nome + (l.r.especial ? " (especial)" : "") : "") + " · " + brl(l.preco) + " cada" + (l.r && l.r.especial ? " (inclui " + brl(l.v.esp) + " do recheio especial)" : "");
+    const inclui = [];
+    if (adicionalDecoracao(l.v, l.dc)) inclui.push(brl(l.v.dec) + " da cobertura de brigadeiros");
+    if (adicionalRecheio(l.v, l.r)) inclui.push(brl(l.v.esp) + " do recheio especial");
+    const detalhe = l.v.rotulo + (l.dc ? " · decoração " + l.dc.nome : "") + (l.r ? " · recheio " + l.r.nome + (l.r.especial ? " (especial)" : "") : "") + " · " + brl(l.preco) + " cada" + (inclui.length ? " (inclui " + inclui.join(" e ") + ")" : "");
     what.append(el("b", null, l.p.nome), el("span", null, detalhe));
     li.append(what, el("span", "sub", brl(l.sub)), stepper(l.key, l.p.nome + " " + l.v.rotulo));
     ul.append(li);
@@ -250,22 +275,29 @@ function montarMensagem() {
   const sp = (t) => t.replace(/\u00a0/g, " ");
   const out = [];
   out.push("Olá, " + CONFIG.loja + "! Quero fazer um pedido de Natal.", "", "*Pedido*");
-  let adicionais = 0;
+  let totalAdRecheio = 0, totalAdDecoracao = 0;
   for (const l of ls) {
-    const base = l.v.preco;
-    const add = l.r && l.r.especial ? l.v.esp : 0;
-    adicionais += add * l.q;
+    const adR = adicionalRecheio(l.v, l.r), adD = adicionalDecoracao(l.v, l.dc);
+    totalAdRecheio += adR * l.q;
+    totalAdDecoracao += adD * l.q;
     let linha = l.q + "x " + l.p.nome + " (" + l.v.rotulo + ")";
-    if (l.r) linha += ", recheio " + l.r.nome + (add ? " (especial)" : "");
-    if (add) {
-      const conta = sp(brl(base)) + " + " + sp(brl(add)) + " de adicional do recheio especial";
+    if (l.dc) linha += ", decoração " + l.dc.nome;
+    if (l.r) linha += ", recheio " + l.r.nome + (adR ? " (especial)" : "");
+    if (adR || adD) {
+      const partes = [sp(brl(l.v.preco))];
+      if (adD) partes.push(sp(brl(adD)) + " de adicional da cobertura de brigadeiros");
+      if (adR) partes.push(sp(brl(adR)) + " de adicional do recheio especial");
+      const conta = partes.join(" + ");
       linha += "\n   " + (l.q > 1 ? "(" + conta + ") x " + l.q : conta) + " = " + sp(brl(l.sub));
     } else {
       linha += " - " + sp(brl(l.sub));
     }
     out.push(linha);
   }
-  if (adicionais > 0) out.push("", "Adicionais de recheio especial: " + sp(brl(adicionais)));
+  const ad = [];
+  if (totalAdDecoracao > 0) ad.push("Adicionais de cobertura de brigadeiros: " + sp(brl(totalAdDecoracao)));
+  if (totalAdRecheio > 0) ad.push("Adicionais de recheio especial: " + sp(brl(totalAdRecheio)));
+  if (ad.length) out.push("", ...ad);
   out.push("", "*Total: " + sp(brl(total)) + "*", "");
   const nome = $("#nome").value.trim();
   if (nome) out.push("*Nome:* " + nome);

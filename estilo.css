@@ -215,5 +215,32 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dica { color: var(--error); } }
 
 /* Descrição com "Ler mais" */
-.desc.recolhida { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.mais { align-self: flex-start; min-height: 36px; padding: 6px 0; border: 0; background: none; color: var(--price); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.desc.recolhida {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.mais {
+   align-self: flex-start; 
+   min-height: 36px; 
+   padding: 6px 0; 
+   border: 0; 
+   background: none; 
+   color: var(--price); 
+   font-weight: 700; 
+   text-decoration: underline; 
+   text-underline-offset: 3px; }
+
+/* Foto horizontal em cartão de destaque */
+.card.paisagem .photo { aspect-ratio: 16 / 9; }
+@media (min-width: 760px) {
+  .card.featured.paisagem { flex-direction: column; }
+  .card.featured.paisagem .photo { width: 100%; min-height: 0; aspect-ratio: 16 / 9; }
+  .card.featured.paisagem .photo img { position: static; }
+  .card.featured.paisagem .card-body { padding: 24px; }
+}
+
+/* Etiqueta de camadas de recheio */
+.camadas { width: fit-content; margin: 8px 0 4px; padding: 4px 12px; border: 1px solid var(--gold); border-radius: 999px; background: var(--surface-2); color: var(--price); font-size: 0.85rem; font-weight: 700; }
