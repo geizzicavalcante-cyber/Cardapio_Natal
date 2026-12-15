@@ -215,7 +215,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dica { color: var(--error); } }
 
 /* Descrição com "Ler mais" */
-.desc.recolhida { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.desc.recolhida { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .mais { align-self: flex-start; min-height: 36px; padding: 6px 0; border: 0; background: none; color: var(--price); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Foto horizontal em cartão de destaque */
