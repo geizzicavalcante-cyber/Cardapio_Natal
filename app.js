@@ -1,7 +1,8 @@
 /* ===== Ajuste aqui ===== */
 const CONFIG = {
   loja: "Doce Mania",
-  whatsapp: "5521971664340" /* número que recebe os pedidos, com país e DDD, só dígitos */
+  whatsapp: "5521971664340", /* número que recebe os pedidos, com país e DDD, só dígitos */
+  ga4: "" /* ID do Google Analytics 4, no formato G-XXXXXXXXXX. Deixe vazio para não medir */
 };
 const PRODUTOS = [
   { id: "papai-noel", nome: "Torta Papai Noel", destaque: true,
@@ -40,6 +41,15 @@ const PRODUTOS = [
   { id: "limao", nome: "Torta de limão", desc: "Uma combinação irresistível de delicadeza e frescor! Base crocante de massa sablé, mousse de limão cremosa e cobertura suave de chantilly. O equilíbrio perfeito entre o azedinho e o doce para encantar seu paladar!",
     img: "fotos/limao.jpg", pos: "50% 68%",
     variantes: [ { id: "unico", rotulo: "Tamanho único", preco: 80 } ] },
+  { id: "carolina", nome: "Carolina tamanho de festa",
+    desc: "Carolinas fofinhas com recheio cremoso, no tamanho certo para a mesa de festa! Escolha o recheio de doce de leite ou de chocolate e adoce a sua celebração de Natal.",
+    img: "fotos/carolina.jpg", pos: "50% 50%",
+    recheio: [ { id: "doce-de-leite", nome: "Doce de leite" }, { id: "chocolate", nome: "Chocolate" } ],
+    variantes: [
+      { id: "30", rotulo: "30 unidades", preco: 45 },
+      { id: "50", rotulo: "50 unidades", preco: 75 },
+      { id: "100", rotulo: "100 unidades", preco: 150 }
+    ] },
   { id: "verrines", nome: "Verrines", desc: "Pequenas porções de felicidade! Camadas deliciosas, cremosidade e combinações irresistíveis em cada colherada. Escolha seu sabor favorito e deixe seu Natal ainda mais doce!",
     img: "fotos/copinhos.jpg", pos: "50% 64%", nota: "Preço por unidade.",
     variantes: [
@@ -71,6 +81,7 @@ const $ = (s) => document.querySelector(s);
 const brl = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const qtd = {};
 const descs = [];
+const recheiosDe = (p) => (Array.isArray(p.recheio) ? p.recheio : RECHEIOS);
 const chave = (p, v, r, dc) => p.id + ":" + v.id + (p.recheio ? ":" + (r ? r.id : "-") : "") + (p.decoracoes ? ":" + (dc ? dc.id : "-") : "");
 const adicionalRecheio = (v, r) => (r && r.especial ? v.esp : 0);
 const adicionalDecoracao = (v, dc) => (dc && dc.adicional ? v.dec : 0);
@@ -79,7 +90,7 @@ const precoDe = (v, r, dc) => v.preco + adicionalRecheio(v, r) + adicionalDecora
 function linhas() {
   const out = [];
   for (const p of PRODUTOS) for (const v of p.variantes) {
-    for (const r of (p.recheio ? RECHEIOS : [null])) for (const dc of (p.decoracoes || [null])) {
+    for (const r of (p.recheio ? recheiosDe(p) : [null])) for (const dc of (p.decoracoes || [null])) {
       const key = chave(p, v, r, dc);
       const q = qtd[key] || 0;
       if (q > 0) { const preco = precoDe(v, r, dc); out.push({ key, p, v, r, dc, q, preco, sub: q * preco }); }
@@ -88,7 +99,18 @@ function linhas() {
   return out;
 }
 function mudar(key, delta) {
-  qtd[key] = Math.max(0, (qtd[key] || 0) + delta);
+  const antes = qtd[key] || 0;
+  qtd[key] = Math.max(0, antes + delta);
+  if (qtd[key] !== antes) {
+    const it = itemPorChave(key);
+    if (it) {
+      const preco = precoDe(it.v, it.r, it.dc);
+      rastrear(delta > 0 ? "add_to_cart" : "remove_from_cart", {
+        currency: "BRL", value: preco,
+        items: [{ item_id: it.p.id, item_name: it.p.nome, item_variant: descreverVariante(it.v, it.r, it.dc), price: preco, quantity: 1 }]
+      });
+    }
+  }
   atualizar();
 }
 function el(tag, cls, text) {
@@ -141,7 +163,7 @@ function montarCardapio() {
     card.id = "produto-" + p.id;
     const foto = el("button", "photo");
     foto.type = "button"; foto.setAttribute("aria-label", "Ampliar foto: " + p.nome);
-    const img = el("img"); img.src = p.img; img.alt = p.nome; img.loading = "lazy"; img.style.objectPosition = p.pos;
+    const img = el("img"); img.src = p.img; img.alt = p.nome; img.loading = "lazy"; img.addEventListener("error", () => { foto.hidden = true; card.classList.add("sem-foto"); }); img.style.objectPosition = p.pos;
     foto.append(img, el("span", "zoom", "Ampliar"));
     foto.addEventListener("click", () => abrirFoto(p));
     const body = el("div", "card-body");
@@ -183,13 +205,18 @@ function montarCardapio() {
       body.append(campo);
     }
     if (p.recheio) {
-      const { campo, sel } = criarSelect("recheio-" + p.id, "Recheio", "Escolha o recheio", [
-        { rotulo: "Tradicionais", itens: RECHEIOS.filter((x) => !x.especial) },
-        { rotulo: "Especiais (valor adicional)", itens: RECHEIOS.filter((x) => x.especial) }
-      ]);
-      const menor = p.variantes[0].esp, maior = p.variantes[p.variantes.length - 1].esp;
-      campo.append(el("p", "note", "Recheios especiais: +" + brl(menor) + " no tamanho menor e +" + brl(maior) + " no maior."));
-      sel.addEventListener("change", () => { r = RECHEIOS.find((x) => x.id === sel.value) || null; aplicar(); });
+      const lista = recheiosDe(p);
+      const { campo, sel } = criarSelect("recheio-" + p.id, "Recheio", "Escolha o recheio", Array.isArray(p.recheio)
+        ? [{ itens: lista }]
+        : [
+          { rotulo: "Tradicionais", itens: lista.filter((x) => !x.especial) },
+          { rotulo: "Especiais (valor adicional)", itens: lista.filter((x) => x.especial) }
+        ]);
+      if (!Array.isArray(p.recheio)) {
+        const menor = p.variantes[0].esp, maior = p.variantes[p.variantes.length - 1].esp;
+        campo.append(el("p", "note", "Recheios especiais: +" + brl(menor) + " no tamanho menor e +" + brl(maior) + " no maior."));
+      }
+      sel.addEventListener("change", () => { r = lista.find((x) => x.id === sel.value) || null; aplicar(); });
       body.append(campo);
     }
     if (exige) { dica.textContent = "Escolha " + faltando().join(" e ") + " para adicionar ao pedido."; body.append(dica); }
@@ -328,6 +355,11 @@ function validar() {
 $("#enviar").addEventListener("click", (e) => {
   if (linhas().length === 0 || !validar()) { e.preventDefault(); return; }
   e.currentTarget.href = linkWhats();
+  const lsEnvio = linhas();
+  rastrear("purchase", {
+    transaction_id: "DM-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    currency: "BRL", value: lsEnvio.reduce((s, l) => s + l.sub, 0), items: itensGA(lsEnvio), forma: "whatsapp"
+  });
   const s = $("#status");
   s.hidden = false;
   s.textContent = "O WhatsApp abriu com o pedido pronto. Toque em enviar por lá para a " + CONFIG.loja + " receber.";
@@ -338,6 +370,8 @@ $("#copiar").addEventListener("click", async () => {
   s.hidden = false;
   try {
     await navigator.clipboard.writeText(texto);
+    const lsCopia = linhas();
+    rastrear("pedido_copiado", { currency: "BRL", value: lsCopia.reduce((s, l) => s + l.sub, 0) });
     s.textContent = "Pedido copiado. Cole na conversa do WhatsApp.";
   } catch (err) {
     $("#detalhes").open = true;
@@ -349,6 +383,8 @@ $("#copiar").addEventListener("click", async () => {
 /* Troca de telas */
 function mostrarResumo() {
   $("#vista-cardapio").hidden = true; $("#vista-resumo").hidden = false;
+  const lsInicio = linhas();
+  rastrear("begin_checkout", { currency: "BRL", value: lsInicio.reduce((s, l) => s + l.sub, 0), items: itensGA(lsInicio) });
   $("#status").hidden = true; $("#erro").textContent = "";
   const ls = linhas();
   montarResumo(ls, ls.reduce((s, l) => s + l.sub, 0));
@@ -383,8 +419,10 @@ function fecharMenu() {
   $("#abrir-menu").setAttribute("aria-expanded", "false");
   $("#abrir-menu").focus({ preventScroll: true });
 }
-function irPara(id) {
+function irPara(id, origem) {
   fecharMenu();
+  const prod = PRODUTOS.find((x) => x.id === id);
+  if (prod) rastrear("select_item", { item_list_name: origem || "menu", items: [{ item_id: prod.id, item_name: prod.nome }] });
   if (!$("#vista-resumo").hidden) mostrarCardapio();
   const alvo = document.getElementById("produto-" + id);
   const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -396,7 +434,7 @@ function montarMenu() {
     const li = el("li");
     const b = el("button", "item-menu", p.nome);
     b.type = "button";
-    b.addEventListener("click", () => irPara(p.id));
+    b.addEventListener("click", () => irPara(p.id, "menu"));
     li.append(b);
     lista.append(li);
   }
@@ -486,7 +524,7 @@ function montarVitrine() {
     const leg = el("span", "leg");
     leg.append(el("b", null, p.nome), el("span", null, "a partir de " + brl(menor) + " · toque para ver"));
     s.append(img, leg);
-    s.addEventListener("click", () => irPara(p.id));
+    s.addEventListener("click", () => irPara(p.id, "carrossel"));
     pista.append(s);
     const d = el("button", "ponto");
     d.type = "button";
@@ -527,10 +565,57 @@ function montarVitrine() {
   }
 }
 
+/* Medição de visitas (Google Analytics 4). Só funciona se CONFIG.ga4 estiver preenchido. */
+let analiticoAtivo = false;
+function iniciarAnalytics() {
+  const id = (CONFIG.ga4 || "").trim();
+  if (!/^G-[A-Z0-9]+$/i.test(id)) return;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  const s = document.createElement("script");
+  s.async = true;
+  s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(id);
+  document.head.append(s);
+  window.gtag("js", new Date());
+  window.gtag("config", id);
+  analiticoAtivo = true;
+  $("#aviso-medicao").hidden = false;
+}
+function rastrear(nome, params) {
+  if (!analiticoAtivo) return;
+  try { window.gtag("event", nome, params || {}); } catch (e) { /* medir nunca pode travar o pedido */ }
+}
+const descreverVariante = (v, r, dc) => v.rotulo + (dc ? " · decoração " + dc.nome : "") + (r ? " · recheio " + r.nome : "");
+function itensGA(ls) {
+  return ls.map((l) => ({ item_id: l.p.id, item_name: l.p.nome, item_variant: descreverVariante(l.v, l.r, l.dc), price: l.preco, quantity: l.q }));
+}
+function itemPorChave(key) {
+  for (const p of PRODUTOS) for (const v of p.variantes) for (const r of (p.recheio ? recheiosDe(p) : [null])) for (const dc of (p.decoracoes || [null])) {
+    if (chave(p, v, r, dc) === key) return { p, v, r, dc };
+  }
+  return null;
+}
+function observarProdutos() {
+  if (!analiticoAtivo || !("IntersectionObserver" in window)) return;
+  const vistos = new Set();
+  const obs = new IntersectionObserver((entradas) => {
+    for (const e of entradas) {
+      if (!e.isIntersecting || vistos.has(e.target.id)) continue;
+      vistos.add(e.target.id);
+      const p = PRODUTOS.find((x) => "produto-" + x.id === e.target.id);
+      if (p) rastrear("view_item", { currency: "BRL", value: Math.min(...p.variantes.map((v) => v.preco)), items: [{ item_id: p.id, item_name: p.nome }] });
+    }
+  }, { threshold: 0.3 });
+  document.querySelectorAll(".card").forEach((c) => obs.observe(c));
+}
+
+iniciarAnalytics();
 montarCardapio();
 montarMenu();
 montarVitrine();
 atualizar();
+observarProdutos();
+rastrear("view_item_list", { item_list_name: "Cardápio de Natal", items: PRODUTOS.map((p, i) => ({ item_id: p.id, item_name: p.nome, index: i })) });
 requestAnimationFrame(medirDescricoes);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(medirDescricoes);
 window.addEventListener("resize", medirDescricoes);
