@@ -42,7 +42,7 @@ const PRODUTOS = [
     img: "fotos/limao.jpg", pos: "50% 68%",
     variantes: [ { id: "unico", rotulo: "Tamanho único", preco: 80 } ] },
   { id: "carolina", nome: "Carolina tamanho de festa",
-    desc: "Carolinas fofinhas com recheio cremoso, no tamanho certo para a mesa de festa! Escolha o recheio de doce de leite ou de chocolate e adoce a sua celebração de Natal.",
+    desc: "Carolinas deliciosas com recheio cremoso, no tamanho certo para a mesa de festa! Escolha o recheio de doce de leite ou de chocolate e adoce a sua celebração de Natal.",
     img: "fotos/carolina.jpg", pos: "50% 50%",
     recheio: [ { id: "doce-de-leite", nome: "Doce de leite" }, { id: "chocolate", nome: "Chocolate" } ],
     variantes: [
